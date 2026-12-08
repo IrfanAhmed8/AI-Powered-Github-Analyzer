@@ -1,0 +1,116 @@
+.container {
+  display: flex;
+  gap: 24px;
+  padding: 24px;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0d1117, #161b22);
+}
+
+.left-col {
+  flex: 0 0 40%;
+  background: rgba(22, 27, 34, 0.8);
+  border: 1px solid rgba(88, 166, 255, 0.15);
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+  padding: 20px;
+  transition: all 0.3s ease;
+}
+
+.left-col:hover {
+  border-color: #58a6ff;
+  box-shadow:
+    0 0 15px rgba(88, 166, 255, 0.2),
+    0 0 30px rgba(139, 92, 246, 0.15);
+}
+
+.right-col {
+  flex: 1;
+  background: rgba(22, 27, 34, 0.8);
+  border: 1px solid rgba(88, 166, 255, 0.15);
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+  transition: all 0.3s ease;
+}
+
+.right-col:hover {
+  border-color: #58a6ff;
+  box-shadow:
+    0 0 15px rgba(88, 166, 255, 0.2),
+    0 0 30px rgba(139, 92, 246, 0.15);
+}
+.left-col {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 16px;
+  padding: 20px;
+  height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.repo-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  margin-bottom: 20px;
+  font-size: 1.3rem;
+  font-weight: bolder;
+}
+
+.repo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.repo-card {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 25px;
+  cursor: pointer;
+  transition: all .25s ease;
+  font-size: x-large;
+}
+
+.repo-card:hover {
+  border-color: #58a6ff;
+  transform: translateX(5px);
+  box-shadow: 0 0 12px rgba(88,166,255,.2);
+}
+
+.repo-card.active {
+  border-color: #58a6ff;
+  background: #1b2430;
+  box-shadow: 0 0 18px rgba(88,166,255,.25);
+}
+
+.repo-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  font-weight: 600;
+}
+
+.repo-bottom {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #8b949e;
+  font-size: .85rem;
+}
+.right-col{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    overflow:hidden;
+}
+
+.right-col img{
+    max-width:100%;
+    max-height:100%;
+    object-fit:cover;
+}

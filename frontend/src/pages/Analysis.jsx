@@ -1,8 +1,23 @@
 import React from 'react';
 import '../assets/analysis.css';
-
-
+import { useNavigate } from 'react-router-dom';
+import {useSearchParams } from "react-router-dom";
 function Analysis() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const repoName = searchParams.get("repo_name");
+
+  function onClickChat() {
+    if (!repoName) {
+      alert("Repository name not found!");
+      return;
+    }
+
+    navigate(
+      `/chat?repo_name=${encodeURIComponent(repoName)}`
+    );
+  }
   // Sample data structure based on your backend response
   const storedData = localStorage.getItem("analysis");
 
@@ -82,7 +97,7 @@ const analysisData = storedData
     <p className="text-gray-700">
       Want to chat with AI about this repository?
     </p>
-    <button className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+    <button onClick={() => onClickChat()} className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
       Chat with AI
     </button>
   </div>

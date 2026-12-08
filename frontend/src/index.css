@@ -1,24 +1,13 @@
-@import "tailwindcss";
-@import "tailwindcss";
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-@keyframes scan {
-  0% {
-    transform: translate(0px, 0px);
-  }
-
-  25% {
-    transform: translate(180px, 40px);
-  }
-
-  50% {
-    transform: translate(220px, 120px);
-  }
-
-  75% {
-    transform: translate(50px, 160px);
-  }
-
-  100% {
-    transform: translate(0px, 0px);
-  }
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100vh;
+  background: #0d1117;
 }
