@@ -1,5 +1,7 @@
 import os
-
+import requests
+from dotenv import load_dotenv
+load_dotenv()
 from click import prompt
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, HttpUrl
@@ -14,7 +16,6 @@ from utils.build_chat_prompt import build_chat_prompt
 from utils.selected_file_content import selected_file_content
 from utils.store_chat_history import store_chat_history
 from service.create_chunk import create_chunk
-from dotenv import load_dotenv
 from fastapi.responses import RedirectResponse
 from utils.embed_chunks import embed_chunks
 from utils.search_chunk import search_chunks
@@ -24,12 +25,28 @@ from utils.save_repo_index import save_repo_index, load_repo_index
 from service.qdrant_service import create_collection
 from service.qdrant_service import upsert_chunks
 from service.qdrant_service import search_chunks_qdrant
-create_collection()
-print("Qdrant collection created successfully")
-app = FastAPI()
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("Initializing Qdrant...")
+    create_collection()
+    print("Qdrant collection initialized successfully")
+
+    yield
+
+    print("Application shutting down")
+
+
+app = FastAPI(lifespan=lifespan)
+FRONTEND_URL = os.getenv(
+    "FRONTEND_URL",
+    "http://localhost:5173"
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # your Vite frontend
+    allow_origins=[FRONTEND_URL],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -90,7 +107,7 @@ async def ai_insights(repo_name: str):
 @app.post("/chat")
 async def chat_with_repo(data: ChatRequest):
     try:
-        context = search_chunks_qdrant(data.repo_name, data.user_query, top_k=5)
+        context = search_chunks_qdrant(data.repo_name, data.user_query, top_k=10)
 
         print("Loaded chunks:", type(context))
 
@@ -116,15 +133,22 @@ async def chat_with_repo(data: ChatRequest):
 
 @app.get("/auth/github/login")
 async def github_login():
-    github_url=(
-    f"https://github.com/login/oauth/authorize"
-    f"?client_id={CLIENT_ID}&scope=repo"
+    if not CLIENT_ID:
+        raise HTTPException(
+            status_code=500,
+            detail="GitHub CLIENT_ID is not configured"
+        )
+
+    github_url = (
+        "https://github.com/login/oauth/authorize"
+        f"?client_id={CLIENT_ID}&scope=repo"
     )
+
     return RedirectResponse(github_url)
 
-import requests
 
-CLIENT_SECRET = "09d1fd8afff00e9d24ebec5043a895cc48fae3ad"
+
+CLIENT_SECRET = os.getenv("CLIENT_SECRET")
 
 @app.get("/auth/github/callback")
 def github_callback(code: str):
@@ -169,3 +193,16 @@ def get_all_repos(token: str):
     only_repo_names=[repo["name"] for repo in all_repos]
 
     return only_repo_names
+
+@app.get("/")
+async def root():
+    return {
+        "message": "AI Powered GitHub Analyzer is running"
+    }
+
+
+@app.get("/health")
+async def health():
+    return {
+        "status": "healthy"
+    }

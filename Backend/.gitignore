@@ -13,3 +13,22 @@ __pycache__/
 # IDE folders
 .vscode/
 .idea/
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Environment secrets
+.env
+.env.*
+
+# Cloned repositories
+Backend/repos/
+
+# Generated files
+Backend/repo_indexes/
+Backend/chat_history/
+
+# Model cache
+.cache/
