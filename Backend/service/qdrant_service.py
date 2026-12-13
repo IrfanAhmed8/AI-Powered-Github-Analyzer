@@ -298,7 +298,7 @@ def search_file_documents_qdrant(
     top_k=5
 ):
 
-    query_vector = get_embedding(query)
+    query_vector = get_embedding(text, input_type="passage")
 
     if len(query_vector) != VECTOR_SIZE:
         raise ValueError(

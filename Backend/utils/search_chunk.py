@@ -6,7 +6,7 @@ from utils.keyword_score import keyword_score
 
 def search_chunks(query, embedded_chunks, top_k=5):
 
-    query_embedding = get_embedding(query)
+    get_embedding(query, input_type="query")
 
     results = []
 

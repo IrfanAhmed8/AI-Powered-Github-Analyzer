@@ -18,7 +18,6 @@ from utils.store_chat_history import store_chat_history
 from service.create_chunk import create_file_documents
 from fastapi.responses import RedirectResponse
 from utils.embed_chunks import embed_chunks
-from utils.search_chunk import search_chunks
 from utils.clean_search_response import clean_chunks
 from fastapi.middleware.cors import CORSMiddleware
 from utils.save_repo_index import save_repo_index, load_repo_index
