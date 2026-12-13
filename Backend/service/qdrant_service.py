@@ -1,99 +1,88 @@
+
 import os
 import uuid
 
+import psycopg2
+
 from dotenv import load_dotenv
-
-from qdrant_client import QdrantClient
-from qdrant_client.models import (
-    PointStruct,
-    VectorParams,
-    Distance,
-    Filter,
-    FieldCondition,
-    MatchValue,
-    PointIdsList
-)
-
 from utils.embed_chunks import get_embedding
 
 
 load_dotenv()
 
-QDRANT_URL = os.getenv("QDRANT_URL")
-QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-COLLECTION_NAME = "repo_chunks"
+TABLE_NAME = "repo_chunks"
+
 VECTOR_SIZE = 384
-BATCH_SIZE = 100
 
 
 # --------------------------------
-# QDRANT CONNECTION
+# DATABASE CONNECTION
 # --------------------------------
 
-if QDRANT_URL:
+def get_connection():
 
-    client = QdrantClient(
-        url=QDRANT_URL,
-        api_key=QDRANT_API_KEY
-    )
+    if not DATABASE_URL:
+        raise ValueError("DATABASE_URL is missing")
 
-    print("Connected to Qdrant Cloud")
-
-else:
-
-    client = QdrantClient(
-        host="localhost",
-        port=6333
-    )
-
-    print("Connected to Local Docker Qdrant")
+    return psycopg2.connect(DATABASE_URL)
 
 
 # --------------------------------
-# CREATE COLLECTION
+# CREATE TABLE
 # --------------------------------
 
 def create_collection():
 
-    collections = client.get_collections()
+    query = """
+    CREATE EXTENSION IF NOT EXISTS vector;
 
-    existing = [
-        c.name for c in collections.collections
-    ]
+    CREATE TABLE IF NOT EXISTS repo_chunks (
 
-    if COLLECTION_NAME not in existing:
+        id UUID PRIMARY KEY,
 
-        client.create_collection(
-            collection_name=COLLECTION_NAME,
+        repo_name TEXT NOT NULL,
 
-            vectors_config=VectorParams(
-                size=VECTOR_SIZE,
-                distance=Distance.COSINE
-            )
-        )
+        file_name TEXT NOT NULL,
 
-        print("Collection created")
+        file_path TEXT NOT NULL,
 
-    else:
+        language TEXT,
 
-        print("Collection already exists")
+        document_type TEXT,
 
+        content TEXT NOT NULL,
 
-# --------------------------------
-# REPOSITORY FILTER
-# --------------------------------
+        embedding VECTOR(384) NOT NULL,
 
-def get_repo_filter(repo_name):
+        created_at TIMESTAMPTZ DEFAULT NOW(),
 
-    return Filter(
-        must=[
-            FieldCondition(
-                key="repo_name",
-                match=MatchValue(value=repo_name)
-            )
-        ]
-    )
+        updated_at TIMESTAMPTZ DEFAULT NOW(),
+
+        UNIQUE(repo_name, file_path)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_repo_chunks_repo_name
+    ON repo_chunks(repo_name);
+
+    CREATE INDEX IF NOT EXISTS idx_repo_chunks_embedding
+    ON repo_chunks
+    USING hnsw (embedding vector_cosine_ops);
+    """
+
+    conn = get_connection()
+
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(query)
+
+        conn.commit()
+
+        print("Neon database initialized successfully")
+
+    finally:
+        conn.close()
 
 
 # --------------------------------
@@ -113,172 +102,190 @@ def generate_point_id(repo_name, file_path):
 
 
 # --------------------------------
-# GET ALL EXISTING REPOSITORY IDS
-# --------------------------------
-
-def get_existing_point_ids(repo_name):
-
-    existing_ids = set()
-
-    offset = None
-
-    while True:
-
-        records, next_offset = client.scroll(
-            collection_name=COLLECTION_NAME,
-
-            scroll_filter=get_repo_filter(repo_name),
-
-            limit=256,
-
-            offset=offset,
-
-            with_payload=False,
-
-            with_vectors=False
-        )
-
-        for record in records:
-
-            existing_ids.add(str(record.id))
-
-        if next_offset is None:
-            break
-
-        offset = next_offset
-
-    return existing_ids
-
-
-# --------------------------------
-# DELETE OBSOLETE POINTS
-# --------------------------------
-
-def delete_obsolete_points(repo_name, current_ids):
-
-    existing_ids = get_existing_point_ids(repo_name)
-
-    obsolete_ids = existing_ids - current_ids
-
-    if not obsolete_ids:
-
-        print("No obsolete points found")
-
-        return 0
-
-    obsolete_ids = list(obsolete_ids)
-
-    for i in range(0, len(obsolete_ids), BATCH_SIZE):
-
-        batch = obsolete_ids[i:i + BATCH_SIZE]
-
-        client.delete(
-            collection_name=COLLECTION_NAME,
-
-            points_selector=PointIdsList(
-                points=batch
-            ),
-
-            wait=True
-        )
-
-    print(f"Deleted {len(obsolete_ids)} obsolete points")
-
-    return len(obsolete_ids)
-
-
-# --------------------------------
 # UPSERT REPOSITORY FILES
 # --------------------------------
 
 def upsert_file_documents(repo_name, embedded_documents):
 
-    # Capture existing IDs before updating
-    existing_ids = get_existing_point_ids(repo_name)
-
-    points = []
-
-    current_ids = set()
-
-    for document in embedded_documents:
-
-        file_path = document["file_path"].replace("\\", "/")
-
-        point_id = generate_point_id(
-            repo_name,
-            file_path
+    if not embedded_documents:
+        raise ValueError(
+            "No documents received. "
+            "Skipping repository synchronization."
         )
 
-        current_ids.add(point_id)
+    conn = get_connection()
 
-        point = PointStruct(
+    try:
 
-            id=point_id,
+        with conn.cursor() as cursor:
 
-            vector=document["embedding"],
+            # Get existing files
+            cursor.execute(
+                """
+                SELECT file_path
+                FROM repo_chunks
+                WHERE repo_name = %s
+                """,
+                (repo_name,)
+            )
 
-            payload={
-
-                "repo_name": repo_name,
-
-                "file_name": document["file_name"],
-
-                "file_path": file_path,
-
-                "language": document["language"],
-
-                "document_type": document["document_type"],
-
-                "content": document["content"]
-
+            existing_paths = {
+                row[0] for row in cursor.fetchall()
             }
-        )
 
-        points.append(point)
+            current_paths = set()
 
-    # Upsert in batches
-    for i in range(0, len(points), BATCH_SIZE):
+            inserted_count = 0
+            updated_count = 0
 
-        batch = points[i:i + BATCH_SIZE]
+            # Insert or update files
+            for document in embedded_documents:
 
-        client.upsert(
-            collection_name=COLLECTION_NAME,
+                file_path = document["file_path"].replace(
+                    "\\", "/"
+                )
 
-            points=batch,
+                current_paths.add(file_path)
 
-            wait=True
-        )
+                point_id = generate_point_id(
+                    repo_name,
+                    file_path
+                )
 
-    # Remove deleted files and obsolete old chunk points
-    deleted_count = delete_obsolete_points(
-        repo_name,
-        current_ids
-    )
+                embedding = document["embedding"]
 
-    inserted_count = len(current_ids - existing_ids)
+                if len(embedding) != VECTOR_SIZE:
+                    raise ValueError(
+                        f"Invalid embedding dimension for {file_path}"
+                    )
 
-    updated_count = len(current_ids & existing_ids)
+                embedding_string = (
+                    "[" + ",".join(map(str, embedding)) + "]"
+                )
 
-    print("--------------------------------")
+                cursor.execute(
+                    """
+                    INSERT INTO repo_chunks (
 
-    print(f"Repository: {repo_name}")
+                        id,
+                        repo_name,
+                        file_name,
+                        file_path,
+                        language,
+                        document_type,
+                        content,
+                        embedding,
+                        updated_at
 
-    print(f"Inserted: {inserted_count}")
+                    )
 
-    print(f"Updated: {updated_count}")
+                    VALUES (
 
-    print(f"Deleted: {deleted_count}")
+                        %s,
+                        %s,
+                        %s,
+                        %s,
+                        %s,
+                        %s,
+                        %s,
+                        %s::vector,
+                        NOW()
 
-    print(f"Total indexed: {len(current_ids)}")
+                    )
 
-    print("--------------------------------")
+                    ON CONFLICT (repo_name, file_path)
 
-    return {
-        "inserted": inserted_count,
-        "updated": updated_count,
-        "deleted": deleted_count,
-        "total": len(current_ids)
-    }
+                    DO UPDATE SET
+
+                        id = EXCLUDED.id,
+                        file_name = EXCLUDED.file_name,
+                        language = EXCLUDED.language,
+                        document_type = EXCLUDED.document_type,
+                        content = EXCLUDED.content,
+                        embedding = EXCLUDED.embedding,
+                        updated_at = NOW()
+                    """,
+
+                    (
+                        point_id,
+                        repo_name,
+                        document["file_name"],
+                        file_path,
+                        document["language"],
+                        document["document_type"],
+                        document["content"],
+                        embedding_string
+                    )
+                )
+
+                if file_path in existing_paths:
+                    updated_count += 1
+                else:
+                    inserted_count += 1
+
+            # Delete files no longer present
+            obsolete_paths = list(
+                existing_paths - current_paths
+            )
+
+            deleted_count = 0
+
+            if obsolete_paths:
+
+                cursor.execute(
+                    """
+                    DELETE FROM repo_chunks
+
+                    WHERE repo_name = %s
+
+                    AND file_path = ANY(%s)
+                    """,
+
+                    (
+                        repo_name,
+                        obsolete_paths
+                    )
+                )
+
+                deleted_count = cursor.rowcount
+
+        # Commit all changes together
+        conn.commit()
+
+        print("--------------------------------")
+
+        print(f"Repository: {repo_name}")
+
+        print(f"Inserted: {inserted_count}")
+
+        print(f"Updated: {updated_count}")
+
+        print(f"Deleted: {deleted_count}")
+
+        print(f"Total: {len(current_paths)}")
+
+        print("--------------------------------")
+
+        return {
+
+            "inserted": inserted_count,
+
+            "updated": updated_count,
+
+            "deleted": deleted_count,
+
+            "total": len(current_paths)
+
+        }
+
+    except Exception:
+
+        conn.rollback()
+        raise
+
+    finally:
+
+        conn.close()
 
 
 # --------------------------------
@@ -293,40 +300,84 @@ def search_file_documents_qdrant(
 
     query_vector = get_embedding(query)
 
-    results = client.query_points(
-
-        collection_name=COLLECTION_NAME,
-
-        query=query_vector,
-
-        limit=top_k,
-
-        query_filter=get_repo_filter(repo_name)
-    )
-
-    documents = []
-
-    for result in results.points:
-
-        payload = result.payload
-
-        documents.append({
-
-            "content": payload["content"],
-
-            "file_name": payload["file_name"],
-
-            "file_path": payload["file_path"],
-
-            "language": payload["language"],
-
-            "score": result.score
-
-        })
-
-        print(
-            f"Score: {result.score:.4f}, "
-            f"File: {payload['file_path']}"
+    if len(query_vector) != VECTOR_SIZE:
+        raise ValueError(
+            "Query embedding dimension mismatch"
         )
 
-    return documents
+    embedding_string = (
+        "[" + ",".join(map(str, query_vector)) + "]"
+    )
+
+    conn = get_connection()
+
+    try:
+
+        with conn.cursor() as cursor:
+
+            cursor.execute(
+                """
+                SELECT
+
+                    file_name,
+
+                    file_path,
+
+                    language,
+
+                    document_type,
+
+                    content,
+
+                    1 - (embedding <=> %s::vector)
+                    AS score
+
+                FROM repo_chunks
+
+                WHERE repo_name = %s
+
+                ORDER BY embedding <=> %s::vector
+
+                LIMIT %s
+                """,
+
+                (
+                    embedding_string,
+                    repo_name,
+                    embedding_string,
+                    top_k
+                )
+            )
+
+            rows = cursor.fetchall()
+
+        documents = []
+
+        for row in rows:
+
+            documents.append({
+
+                "file_name": row[0],
+
+                "file_path": row[1],
+
+                "language": row[2],
+
+                "document_type": row[3],
+
+                "content": row[4],
+
+                "score": float(row[5])
+
+            })
+
+            print(
+                f"Score: {row[5]:.4f}, "
+                f"File: {row[1]}"
+            )
+
+        return documents
+
+    finally:
+
+        conn.close()
