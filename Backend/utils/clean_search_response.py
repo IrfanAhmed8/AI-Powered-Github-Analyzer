@@ -1,11 +1,13 @@
-def clean_chunks(chunks):
+
+def clean_chunks(documents):
+
     return [
         {
             "content": c["content"],
             "file_path": c["file_path"],
             "file_name": c["file_name"],
-            "chunk_id": c["chunk_id"],
-            "language": c["language"]
+            "language": c["language"],
+            "score": c.get("score", 0)
         }
-        for c in chunks
+        for c in documents
     ]

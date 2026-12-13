@@ -15,7 +15,7 @@ from utils.content_utils import get_imp_file_content
 from utils.build_chat_prompt import build_chat_prompt
 from utils.selected_file_content import selected_file_content
 from utils.store_chat_history import store_chat_history
-from service.create_chunk import create_chunk
+from service.create_chunk import create_file_documents
 from fastapi.responses import RedirectResponse
 from utils.embed_chunks import embed_chunks
 from utils.search_chunk import search_chunks
@@ -23,8 +23,8 @@ from utils.clean_search_response import clean_chunks
 from fastapi.middleware.cors import CORSMiddleware
 from utils.save_repo_index import save_repo_index, load_repo_index
 from service.qdrant_service import create_collection
-from service.qdrant_service import upsert_chunks
-from service.qdrant_service import search_chunks_qdrant
+from service.qdrant_service import upsert_file_documents
+from service.qdrant_service import search_file_documents_qdrant
 from contextlib import asynccontextmanager
 
 @asynccontextmanager
@@ -74,9 +74,9 @@ async def analyze_github_repo(data: RepoRequest):
         repo_name, REPO_PATH = clone_repo(repo_url)
 
         analysis = directory_traverse(REPO_PATH)
-        chunks=create_chunk(REPO_PATH)
+        chunks=create_file_documents(REPO_PATH)
         embedded_chunks=embed_chunks(chunks)
-        upsert_chunks(repo_name, embedded_chunks)
+        upsert_file_documents(repo_name, embedded_chunks)
         # searched_chunks=search_chunks("Where is socket connection handled?", embedded_chunks, top_k=5)
         # clean_response_for_searched_chunks=clean_chunks(searched_chunks)
         return {
@@ -107,7 +107,7 @@ async def ai_insights(repo_name: str):
 @app.post("/chat")
 async def chat_with_repo(data: ChatRequest):
     try:
-        context = search_chunks_qdrant(data.repo_name, data.user_query, top_k=10)
+        context = search_file_documents_qdrant(data.repo_name, data.user_query, top_k=10)
 
         print("Loaded chunks:", type(context))
 

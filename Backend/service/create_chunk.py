@@ -1,46 +1,77 @@
+
 import os
-from utils.chunk_file import chunk_file
-from service.gemini_service import generate_ai_insights
-from utils.polish_response import polish_response
-def create_chunk(repo_path):
-    chunks = []
-    VALID_EXTENSIONS = {".py", ".js", ".java", ".jsx", ".cpp", ".c", ".rb", ".go", ".ts",".md",".css",".html"}
-    IGNORE_PATTERNS = [
-    ".test.js",
-    ".css",
-    ".html",
-    "package-lock.json"
-]
+
+def create_file_documents(repo_path):
+
+    documents = []
+
+    VALID_EXTENSIONS = {
+        ".py", ".js", ".java", ".jsx",
+        ".cpp", ".c", ".rb", ".go",
+        ".ts", ".md", ".css", ".html"
+    }
+
+    IGNORE_DIRS = {
+        ".git",
+        "node_modules",
+        "venv",
+        "__pycache__",
+        ".venv"
+    }
+
+    IGNORE_FILES = {
+        "package-lock.json",
+    }
+
     for root, dirs, files in os.walk(repo_path):
-        dirs[:] = [d for d in dirs if d not in {".git", "node_modules", "venv"}]
+
+        dirs[:] = [
+            d for d in dirs
+            if d not in IGNORE_DIRS
+        ]
+
         for file in files:
-            if any(pattern in file for pattern in IGNORE_PATTERNS):
+
+            if file in IGNORE_FILES:
                 continue
-            ext = os.path.splitext(file)[1]
+
+            ext = os.path.splitext(file)[1].lower()
+
             if ext not in VALID_EXTENSIONS:
                 continue
-            
-            file_path = os.path.join(root, file)
-            try:
-                with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
-                    content= f.read()
-            except Exception as e:
-                continue
-            summary = f"""
-            File: {os.path.basename(file_path)}
-            Path: {os.path.relpath(file_path, repo_path)}
-            Language: {ext}
-            """
-            file_chunks=chunk_file(content)
-            for i, chunk in enumerate(file_chunks):
-                chunks.append({
-                    "content": chunk,
-                    "file_path": os.path.relpath(file_path, repo_path),
-                    "file_name": os.path.basename(file_path),
-                    "chunk_id": f"{os.path.basename(file_path)}_{i}",
-                    "language": ext,
-                    "summary": summary
-                })
 
-    return chunks
-                
+            file_path = os.path.join(root, file)
+
+            relative_path = os.path.relpath(
+                file_path,
+                repo_path
+            )
+
+            try:
+                with open(
+                    file_path,
+                    "r",
+                    encoding="utf-8",
+                    errors="ignore"
+                ) as f:
+
+                    content = f.read()
+
+            except Exception as e:
+                print(f"Skipping {relative_path}: {e}")
+                continue
+
+            if not content.strip():
+                continue
+
+            document = {
+                "content": content,
+                "file_name": file,
+                "file_path": relative_path,
+                "language": ext,
+                "document_type": "source_file"
+            }
+
+            documents.append(document)
+
+    return documents

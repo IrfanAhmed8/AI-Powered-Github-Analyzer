@@ -15,10 +15,10 @@ def get_embedding(text):
     return model.encode(text).tolist()
 
 
-def embed_chunks(chunks):
+def embed_chunks(documents):
     embedded_chunks = []
 
-    for chunk in chunks:
+    for chunk in documents:
 
         embedding_text = f"""
 File Path: {chunk['file_path']}
