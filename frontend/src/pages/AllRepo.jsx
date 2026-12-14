@@ -12,11 +12,11 @@ export default function AllRepo() {
   const [repos, setRepos] = useState([]);
   const [selectedRepo, setSelectedRepo] = useState(null);
   const [loading, setLoading] = useState(true);
-
+  const API_URL = import.meta.env.VITE_API_URL;
   useEffect(() => {
     if (token) {
       setLoading(true);
-      fetch(`http://localhost:8000/repos?token=${token}`)
+      fetch(`${API_URL}/repos?token=${token}`)
         .then((res) => res.json())
         .then((data) => {
           setRepos(data);

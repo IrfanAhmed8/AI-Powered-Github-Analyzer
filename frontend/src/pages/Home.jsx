@@ -7,13 +7,13 @@ import "../styles/Home.css";
 function Home() {
   const inputRef = useRef();
   const navigate = useNavigate();
-
+  const API_URL = import.meta.env.VITE_API_URL;
   
 async function analyzeRepo(repoLink) {
   if (!repoLink) return;
 
   try {
-    const response = await fetch("http://localhost:8000/analyze", {
+    const response = await fetch(`${API_URL}/analyze`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -88,7 +88,7 @@ async function analyzeRepo(repoLink) {
             className="github-btn"
             onClick={() => {
               window.location.href =
-                "http://localhost:8000/auth/github/login";
+                `${API_URL}auth/github/login`;
             }}
           >
             <FaGithub />
