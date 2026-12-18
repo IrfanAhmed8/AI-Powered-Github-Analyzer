@@ -1,0 +1,326 @@
+{
+  "repo_name": "AI-Revenue-Recovery-Agent",
+  "api_url": "http://localhost:8000",
+  "created_at_utc": "20261218T143421Z",
+  "experiment": "file-based-chunking-baseline",
+  "results": [
+    {
+      "id": "R01",
+      "question": "What are the main application components and technologies in this repository, and what is the high-level payment recovery flow?",
+      "answer": "Main application components and technologies- Frontend: React application located in `frontend/dashboard/src/App.js`- Main page component: `App.js` serves as the dashboard shell with routing to sub-components- Dashboard sub-components:  - `./components/Recovery_history` – renders the `/recovery-history` route  - `./components/Recovery_actions` – renders the `/recovery-actions` route- Backend: Not present in the provided context; the frontend calls `http://localhost:8000/fetch-info`- Styling: CSS (`App.css`)High-level payment recovery flow1. `App.js` mounts and calls `get_info()`, which fetches dashboard data from `http://localhost:8000/fetch-info`2. The response is stored in React state (`info`) and used to populate KPI cards:   - Failed Transactions / Revenue at Risk   - Total Actions / Recovered Transactions / Revenue Recovered3. Navigation allows switching between:   - Home (dashboard overview)   - Recovery History (`/recovery-history`)   - Currently Working On / Recovery Actions (`/recovery-actions`)4. The dashboard displays recovery performance metrics, including failed payments and recovered revenueNote: The backend API implementation and the full contents of `Recovery_history` and `Recovery_actions` are not included in the provided context.",
+      "status": "ok",
+      "http_latency_seconds": 10.679,
+      "error": "",
+      "raw_response": {
+        "answer": "Main application components and technologies- Frontend: React application located in `frontend/dashboard/src/App.js`- Main page component: `App.js` serves as the dashboard shell with routing to sub-components- Dashboard sub-components:  - `./components/Recovery_history` – renders the `/recovery-history` route  - `./components/Recovery_actions` – renders the `/recovery-actions` route- Backend: Not present in the provided context; the frontend calls `http://localhost:8000/fetch-info`- Styling: CSS (`App.css`)High-level payment recovery flow1. `App.js` mounts and calls `get_info()`, which fetches dashboard data from `http://localhost:8000/fetch-info`2. The response is stored in React state (`info`) and used to populate KPI cards:   - Failed Transactions / Revenue at Risk   - Total Actions / Recovered Transactions / Revenue Recovered3. Navigation allows switching between:   - Home (dashboard overview)   - Recovery History (`/recovery-history`)   - Currently Working On / Recovery Actions (`/recovery-actions`)4. The dashboard displays recovery performance metrics, including failed payments and recovered revenueNote: The backend API implementation and the full contents of `Recovery_history` and `Recovery_actions` are not included in the provided context."
+      },
+      "reference_answer": "The repository is an AI-powered payment recovery system. Its README identifies a React/Vite dashboard, a FastAPI backend, PostgreSQL for persistence, Google Gemini for recovery decisions, and Razorpay for payment links and payment processing. The documented flow is: failed payment → retrieve the failed transaction and customer history → build recovery context → request a structured Gemini decision → execute the selected recovery action → persist the action/recovery state → display the result in the dashboard. The main backend entry point is `backend/app/main.py`; the dashboard entry point is `frontend/dashboard/src/App.js`.",
+      "expected_facts": [
+        "React/Vite frontend",
+        "FastAPI backend",
+        "PostgreSQL persistence",
+        "Gemini decision engine",
+        "Razorpay payments and webhooks",
+        "failed payment to AI decision to action to dashboard flow"
+      ],
+      "relevant_files": [
+        "README.md",
+        "backend/app/main.py",
+        "frontend/dashboard/src/App.js"
+      ]
+    },
+    {
+      "id": "R02",
+      "question": "What database entities are defined, and what information does each store?",
+      "answer": "The repository defines three database entities in `backend/app/models.py`:1. PaymentWebhook (`payment_webhooks` table)   - Stores webhook events from payment providers.   - Fields: `id`, `event_type`, `payment_id`, `order_id`, `payment_status`, `amount`, `currency`, `payload` (JSONB), `created_at`.   - Unique constraint on (`payment_id`, `event_type`).2. FailedTransaction (`failed_transactions` table)   - Stores records of failed payment transactions.   - Fields: `id` (UUID), `payment_id` (FK to `payments.id`), `customer_id` (FK to `customers.id`), `amount`, `currency`, `payment_method`, `error_code`, `error_description`, `error_source`, `error_step`, `error_reason`, `recovery_status`, `recovery_probability`, `attempt_count`, `recovered_amount`, `failed_at`, `recovered_at`, `created_at`, `updated_at`.3. RecoveryAction (`recovery_actions` table)   - Stores recovery actions taken for failed transactions.   - Fields: `id` (UUID), `failed_transaction_id` (FK to `failed_transactions.id`), `action_type`, `decision_reason`, `recovery_probability`, `confidence`, `status`, `razorpay_reference_id`, `razorpay_payment_link_id`, `razorpay_payment_id`, `result`, `metadata` (JSONB), `executed_at`. (Note: the file content is truncated at the end of this model.)",
+      "status": "ok",
+      "http_latency_seconds": 8.241,
+      "error": "",
+      "raw_response": {
+        "answer": "The repository defines three database entities in `backend/app/models.py`:1. PaymentWebhook (`payment_webhooks` table)   - Stores webhook events from payment providers.   - Fields: `id`, `event_type`, `payment_id`, `order_id`, `payment_status`, `amount`, `currency`, `payload` (JSONB), `created_at`.   - Unique constraint on (`payment_id`, `event_type`).2. FailedTransaction (`failed_transactions` table)   - Stores records of failed payment transactions.   - Fields: `id` (UUID), `payment_id` (FK to `payments.id`), `customer_id` (FK to `customers.id`), `amount`, `currency`, `payment_method`, `error_code`, `error_description`, `error_source`, `error_step`, `error_reason`, `recovery_status`, `recovery_probability`, `attempt_count`, `recovered_amount`, `failed_at`, `recovered_at`, `created_at`, `updated_at`.3. RecoveryAction (`recovery_actions` table)   - Stores recovery actions taken for failed transactions.   - Fields: `id` (UUID), `failed_transaction_id` (FK to `failed_transactions.id`), `action_type`, `decision_reason`, `recovery_probability`, `confidence`, `status`, `razorpay_reference_id`, `razorpay_payment_link_id`, `razorpay_payment_id`, `result`, `metadata` (JSONB), `executed_at`. (Note: the file content is truncated at the end of this model.)"
+      },
+      "reference_answer": "`backend/app/models.py` defines `Customer`, `Payment`, `FailedTransaction`, `RecoveryAction`, `RecoveredTransaction`, and `PaymentWebhook`. Customers store contact details. Payments store customer linkage, amount/currency, Razorpay IDs, method/status, timestamps, and failure fields. Failed transactions store the failed payment/customer references, amount, payment method, error details, recovery status/probability, attempts, and recovered amount/timestamps. Recovery actions store the action type, reason, probability/confidence, status, Razorpay references, result/metadata, attempt counters, and timestamps. Recovered transactions record the original failed transaction/payment/customer, amount/currency, recovery method, Razorpay identifiers, and recovery time. Payment webhooks store event/payment details and the raw JSON payload.",
+      "expected_facts": [
+        "six ORM entities",
+        "customer contact fields",
+        "payment status and failure fields",
+        "failed transaction recovery fields",
+        "recovery action audit fields",
+        "recovered transaction record",
+        "webhook payload and uniqueness constraint"
+      ],
+      "relevant_files": [
+        "backend/app/models.py"
+      ]
+    },
+    {
+      "id": "R03",
+      "question": "How does the `/recovery/{failed_transaction_id}/run` workflow make a new AI recovery decision? Trace the functions in execution order.",
+      "answer": "The `/recovery/{failed_transaction_id}/run` workflow does not make a new AI recovery decision when an existing recovery action is found. Instead, it reuses the original AI decision stored in the existing `RecoveryAction` record.Execution order:1. `get_failed_transaction(db, failed_transaction_id)` — retrieves the failed transaction (`backend/app/routes/run_recovery.py`)2. Query `RecoveryAction` table for existing action with matching `failed_transaction_id`, ordered by `created_at.desc()` (`backend/app/routes/run_recovery.py`)3. If an existing action exists:   - Checks `attempts >= attempt_limit`; if true, returns stopped   - Increments `existing_action.attempts`   - Builds `decision` dict from existing action fields (`action_type`, `recovery_probability`, `confidence`, `decision_reason`, `result`) — no new AI call   - Calls `execute_recovery_action(...)` with the reused decision (`backend/app/routes/run_recovery.py`)4. If no existing action exists, the code continues past the visible portion of the file, so the new-decision path is not shown in the provided context.The new AI decision path (functions `build_ai_context`, `get_ai_decision`, `calculate_customer_risk`, etc.) is imported but not reached in the visible code for the existing-action branch.",
+      "status": "ok",
+      "http_latency_seconds": 8.374,
+      "error": "",
+      "raw_response": {
+        "answer": "The `/recovery/{failed_transaction_id}/run` workflow does not make a new AI recovery decision when an existing recovery action is found. Instead, it reuses the original AI decision stored in the existing `RecoveryAction` record.Execution order:1. `get_failed_transaction(db, failed_transaction_id)` — retrieves the failed transaction (`backend/app/routes/run_recovery.py`)2. Query `RecoveryAction` table for existing action with matching `failed_transaction_id`, ordered by `created_at.desc()` (`backend/app/routes/run_recovery.py`)3. If an existing action exists:   - Checks `attempts >= attempt_limit`; if true, returns stopped   - Increments `existing_action.attempts`   - Builds `decision` dict from existing action fields (`action_type`, `recovery_probability`, `confidence`, `decision_reason`, `result`) — no new AI call   - Calls `execute_recovery_action(...)` with the reused decision (`backend/app/routes/run_recovery.py`)4. If no existing action exists, the code continues past the visible portion of the file, so the new-decision path is not shown in the provided context.The new AI decision path (functions `build_ai_context`, `get_ai_decision`, `calculate_customer_risk`, etc.) is imported but not reached in the visible code for the existing-action branch."
+      },
+      "reference_answer": "`backend/app/main.py` exposes `POST /recovery/{failed_transaction_id}/run` and calls `run_recovery_endpoint`, which delegates to `run_recovery` in `backend/app/routes/run_recovery.py`. For a new action, `run_recovery` loads the failed transaction with `get_failed_transaction`, loads customer/payment history with `get_customer_context`, calculates risk with `calculate_customer_risk`, builds the payload with `build_ai_context`, obtains a decision from `get_ai_decision`, dispatches it through `execute_recovery_action`, then stores a `RecoveryAction` and commits. If the transaction is missing, it returns a failed status with `failed_transaction_not_found`.",
+      "expected_facts": [
+        "POST recovery run route in main.py",
+        "run_recovery function",
+        "get_failed_transaction",
+        "get_customer_context",
+        "calculate_customer_risk",
+        "build_ai_context",
+        "get_ai_decision",
+        "execute_recovery_action",
+        "persist RecoveryAction"
+      ],
+      "relevant_files": [
+        "backend/app/main.py",
+        "backend/app/routes/run_recovery.py",
+        "backend/app/get_failed_transaction.py",
+        "backend/app/get_customer_context.py",
+        "backend/app/calculate_customer_risk.py",
+        "backend/app/build_context.py",
+        "backend/app/get_ai_decision.py",
+        "backend/app/execute_recovery_action.py"
+      ]
+    },
+    {
+      "id": "R04",
+      "question": "How is customer context assembled, and exactly how is the customer risk score and risk level calculated?",
+      "answer": "Customer context is assembled in `backend/app/get_customer_context.py` by querying the `Customer` table for name, email, and phone, and the `Payment` table for all payments belonging to that customer. It returns:- `total_payments`: total number of payments- `successful_payments`: count of payments with status `\"captured\"`- `failed_payments`: count of payments with status `\"failed\"`The customer risk score and level are calculated in `backend/app/calculate_customer_risk.py`:- If `total_payments == 0`, returns `risk_score: 0.5` and `risk_level: \"UNKNOWN\"`.- Otherwise, `success_rate = successful_payments / total_payments`.- `risk_score = 1 - success_rate`.- Risk level thresholds:  - `risk_score < 0.3` → `\"LOW\"`  - `0.3 <= risk_score < 0.6` → `\"MEDIUM\"`  - `risk_score >= 0.6` → `\"HIGH\"`",
+      "status": "ok",
+      "http_latency_seconds": 7.188,
+      "error": "",
+      "raw_response": {
+        "answer": "Customer context is assembled in `backend/app/get_customer_context.py` by querying the `Customer` table for name, email, and phone, and the `Payment` table for all payments belonging to that customer. It returns:- `total_payments`: total number of payments- `successful_payments`: count of payments with status `\"captured\"`- `failed_payments`: count of payments with status `\"failed\"`The customer risk score and level are calculated in `backend/app/calculate_customer_risk.py`:- If `total_payments == 0`, returns `risk_score: 0.5` and `risk_level: \"UNKNOWN\"`.- Otherwise, `success_rate = successful_payments / total_payments`.- `risk_score = 1 - success_rate`.- Risk level thresholds:  - `risk_score < 0.3` → `\"LOW\"`  - `0.3 <= risk_score < 0.6` → `\"MEDIUM\"`  - `risk_score >= 0.6` → `\"HIGH\"`"
+      },
+      "reference_answer": "`backend/app/get_customer_context.py` looks up the customer by ID and retrieves all payments for that customer. It returns the customer's name, email, phone, total payment count, successful payment count (status `captured`), and failed payment count (status `failed`). `backend/app/calculate_customer_risk.py` calculates `success_rate = successful_payments / total_payments` and `risk_score = 1 - success_rate`. If there are no payments, it returns risk score 0.5 and level `UNKNOWN`. Otherwise, risk is `LOW` below 0.3, `MEDIUM` from 0.3 to below 0.6, and `HIGH` at 0.6 or above.",
+      "expected_facts": [
+        "customer lookup",
+        "all payments for customer",
+        "total/successful/failed counts",
+        "success_rate formula",
+        "risk_score formula",
+        "zero-payment UNKNOWN case",
+        "LOW/MEDIUM/HIGH thresholds"
+      ],
+      "relevant_files": [
+        "backend/app/get_customer_context.py",
+        "backend/app/calculate_customer_risk.py"
+      ]
+    },
+    {
+      "id": "R05",
+      "question": "What fields from a failed transaction, customer, and risk calculation are passed to the AI decision function?",
+      "answer": "The fields passed to the AI decision function are defined in `backend/app/build_context.py` via `build_ai_context`:- Transaction: `id`, `amount`, `currency`, `status` (recovery_status), `attempt_count`, `payment_method`, `error_code`, `error_description`, `error_source`, `error_step`, `error_reason`- Customer: entire `customer` object- Risk: entire `risk` object",
+      "status": "ok",
+      "http_latency_seconds": 5.35,
+      "error": "",
+      "raw_response": {
+        "answer": "The fields passed to the AI decision function are defined in `backend/app/build_context.py` via `build_ai_context`:- Transaction: `id`, `amount`, `currency`, `status` (recovery_status), `attempt_count`, `payment_method`, `error_code`, `error_description`, `error_source`, `error_step`, `error_reason`- Customer: entire `customer` object- Risk: entire `risk` object"
+      },
+      "reference_answer": "`backend/app/build_context.py` defines `build_ai_context(failed_txn, customer, risk)`. Its `transaction` object includes ID, amount, currency, recovery status, attempt count, payment method, error code, error description, error source, error step, and error reason. It also includes the complete customer context under `customer` and the calculated risk object under `risk`. `backend/app/routes/run_recovery.py` passes this object to `get_ai_decision`.",
+      "expected_facts": [
+        "transaction ID/amount/currency/status/attempt_count",
+        "payment method and error fields",
+        "customer context object",
+        "risk object",
+        "build_ai_context call site"
+      ],
+      "relevant_files": [
+        "backend/app/build_context.py",
+        "backend/app/routes/run_recovery.py"
+      ]
+    },
+    {
+      "id": "R06",
+      "question": "Which AI model makes recovery decisions, what structured output is required, and what happens if the AI call fails?",
+      "answer": "The AI model is gemini-2.5-flash (backend/app/get_ai_decision.py).The structured output required is the AIDecision Pydantic model with fields: action, recovery_probability, confidence, reason, and message (backend/app/get_ai_decision.py).If the AI call fails, the code raises an exception — there is no try/except or fallback handling visible in the provided context (backend/app/get_ai_decision.py).",
+      "status": "ok",
+      "http_latency_seconds": 5.504,
+      "error": "",
+      "raw_response": {
+        "answer": "The AI model is gemini-2.5-flash (backend/app/get_ai_decision.py).The structured output required is the AIDecision Pydantic model with fields: action, recovery_probability, confidence, reason, and message (backend/app/get_ai_decision.py).If the AI call fails, the code raises an exception — there is no try/except or fallback handling visible in the provided context (backend/app/get_ai_decision.py)."
+      },
+      "reference_answer": "`backend/app/get_ai_decision.py` creates a Google GenAI client using `GEMINI_API_KEY` and calls model `gemini-2.5-flash`. The Pydantic `AIDecision` schema requires an action from `PAYMENT_LINK`, `REMINDER`, `ESCALATE_HUMAN`, or `PERSONALIZED_MESSAGE`, plus `recovery_probability` and `confidence` between 0 and 1, a reason, and a customer-facing message. The request asks for JSON matching this schema and uses temperature 0. If generation or validation fails, the function logs the failure and returns a safe fallback decision: `ESCALATE_HUMAN`, zero probability/confidence, and a manual-review message.",
+      "expected_facts": [
+        "google.genai client",
+        "GEMINI_API_KEY",
+        "gemini-2.5-flash",
+        "AIDecision Pydantic schema",
+        "four permitted action literals",
+        "probability/confidence 0..1",
+        "JSON response schema and temperature 0",
+        "fallback ESCALATE_HUMAN"
+      ],
+      "relevant_files": [
+        "backend/app/get_ai_decision.py"
+      ]
+    },
+    {
+      "id": "R07",
+      "question": "How does the backend dispatch each of the four AI recovery actions to its implementation?",
+      "answer": "The backend dispatches AI recovery actions in `backend/app/execute_recovery_action.py`. The `execute_recovery_action` function inspects `decision[\"action\"]` and routes to the corresponding implementation:- `\"PAYMENT_LINK\"` / `\"payment_link\"` → `create_payment_link_recovery` from `backend/app/recovery_method/create_recovery_link.py`- `\"REMINDER\"` / `\"reminder\"` → `send_recovery_reminder` from `backend/app/recovery_method/send_recovery_reminder.py`- `\"ESCALATE_HUMAN\"` / `\"escalate_human\"` → `escalate_to_human` from `backend/app/recovery_method/escalate_to_human.py`- `\"PERSONALIZED_MESSAGE\"` / `\"personalized_message\"` → `send_personalized_message` from `backend/app/recovery_method/send_personlized_message.py`Any other action raises a `ValueError`.",
+      "status": "ok",
+      "http_latency_seconds": 7.267,
+      "error": "",
+      "raw_response": {
+        "answer": "The backend dispatches AI recovery actions in `backend/app/execute_recovery_action.py`. The `execute_recovery_action` function inspects `decision[\"action\"]` and routes to the corresponding implementation:- `\"PAYMENT_LINK\"` / `\"payment_link\"` → `create_payment_link_recovery` from `backend/app/recovery_method/create_recovery_link.py`- `\"REMINDER\"` / `\"reminder\"` → `send_recovery_reminder` from `backend/app/recovery_method/send_recovery_reminder.py`- `\"ESCALATE_HUMAN\"` / `\"escalate_human\"` → `escalate_to_human` from `backend/app/recovery_method/escalate_to_human.py`- `\"PERSONALIZED_MESSAGE\"` / `\"personalized_message\"` → `send_personalized_message` from `backend/app/recovery_method/send_personlized_message.py`Any other action raises a `ValueError`."
+      },
+      "reference_answer": "`backend/app/execute_recovery_action.py` switches on `decision['action']`. `PAYMENT_LINK` calls `create_payment_link_recovery`; `REMINDER` calls `send_recovery_reminder`; `ESCALATE_HUMAN` calls `escalate_to_human`; and `PERSONALIZED_MESSAGE` calls `send_personalized_message`. The implementations are in `backend/app/recovery_method/create_recovery_link.py`, `send_recovery_reminder.py`, `escalate_to_human.py`, and `send_personlized_message.py` (the filename uses the spelling `personlized`). Unknown action values raise `ValueError`.",
+      "expected_facts": [
+        "execute_recovery_action dispatcher",
+        "PAYMENT_LINK mapping",
+        "REMINDER mapping",
+        "ESCALATE_HUMAN mapping",
+        "PERSONALIZED_MESSAGE mapping",
+        "unknown action ValueError",
+        "actual module paths"
+      ],
+      "relevant_files": [
+        "backend/app/execute_recovery_action.py",
+        "backend/app/recovery_method/create_recovery_link.py",
+        "backend/app/recovery_method/send_recovery_reminder.py",
+        "backend/app/recovery_method/escalate_to_human.py",
+        "backend/app/recovery_method/send_personlized_message.py"
+      ]
+    },
+    {
+      "id": "R08",
+      "question": "How does the PAYMENT_LINK recovery action create a Razorpay payment link, and what does it save or update in PostgreSQL?",
+      "answer": "The `create_payment_link_recovery` function in `backend/app/recovery_method/create_recovery_link.py` performs the following steps:Razorpay payment link creation:1. Validates the `ai_decision.action` is `\"PAYMENT_LINK\"` or `\"payment_link\"`.2. Generates a Razorpay `reference_id` formatted as `REC_<20 hex chars>` (≤40 chars).3. Calls `client.payment_link.create({...})` with:   - `amount`: `int(failed_txn.amount)`   - `currency`: `failed_txn.currency`   - `description`: `\"Retry payment for failed transaction\"`   - `reference_id`: generated ID   - `customer`: name, email, and contact from the `Customer` record   - `notify`: SMS and email enabled   - `reminder_enable`: `True`PostgreSQL updates:- Creates a `RecoveryAction` record linked to the failed transaction (the exact fields saved are not visible in the provided snippet).- The function ends abruptly at the `RecoveryAction` creation comment, so any subsequent updates to `FailedTransaction.recovery_status` or other fields are not shown.Not found in the codebase: The remaining body of the function after `RecoveryAction` creation, including any commit logic or `FailedTransaction` status updates.",
+      "status": "ok",
+      "http_latency_seconds": 8.34,
+      "error": "",
+      "raw_response": {
+        "answer": "The `create_payment_link_recovery` function in `backend/app/recovery_method/create_recovery_link.py` performs the following steps:Razorpay payment link creation:1. Validates the `ai_decision.action` is `\"PAYMENT_LINK\"` or `\"payment_link\"`.2. Generates a Razorpay `reference_id` formatted as `REC_<20 hex chars>` (≤40 chars).3. Calls `client.payment_link.create({...})` with:   - `amount`: `int(failed_txn.amount)`   - `currency`: `failed_txn.currency`   - `description`: `\"Retry payment for failed transaction\"`   - `reference_id`: generated ID   - `customer`: name, email, and contact from the `Customer` record   - `notify`: SMS and email enabled   - `reminder_enable`: `True`PostgreSQL updates:- Creates a `RecoveryAction` record linked to the failed transaction (the exact fields saved are not visible in the provided snippet).- The function ends abruptly at the `RecoveryAction` creation comment, so any subsequent updates to `FailedTransaction.recovery_status` or other fields are not shown.Not found in the codebase: The remaining body of the function after `RecoveryAction` creation, including any commit logic or `FailedTransaction` status updates."
+      },
+      "reference_answer": "`backend/app/recovery_method/create_recovery_link.py` loads the failed transaction in `pending` or `action_required` state and loads its customer. It verifies the AI action is `PAYMENT_LINK`, creates a `REC_` reference ID, and calls Razorpay `client.payment_link.create` with the failed amount/currency, customer name/email/phone, SMS/email notifications, and reminders enabled. It creates a `RecoveryAction` containing the reason, probability, confidence, status `sent`, Razorpay link/reference IDs, execution time, message, and metadata. It changes the failed transaction status to `action_required`, increments `attempt_count`, commits, and returns the payment-link details.",
+      "expected_facts": [
+        "allowed failed transaction states",
+        "customer lookup",
+        "PAYMENT_LINK safety check",
+        "REC_ reference ID",
+        "Razorpay payment_link.create fields",
+        "RecoveryAction saved",
+        "failed status action_required",
+        "attempt_count increment",
+        "commit and response fields"
+      ],
+      "relevant_files": [
+        "backend/app/recovery_method/create_recovery_link.py",
+        "backend/app/models.py"
+      ]
+    },
+    {
+      "id": "R09",
+      "question": "How does the recovery runner handle an existing recovery action and enforce the retry/attempt limit?",
+      "answer": "The recovery runner handles an existing recovery action in `backend/app/routes/run_recovery.py` as follows:1. It queries for the most recent `RecoveryAction` linked to the failed transaction (`RecoveryAction.failed_transaction_id == failed_transaction_id`, ordered by `created_at.desc()`).2. If an existing action is found:   - Attempt limit enforcement: It checks `existing_action.attempts >= existing_action.attempt_limit`. If true, it returns a `stopped` response with reason `attempt_limit_reached` and does not execute further recovery.   - Retry: If below the limit, it increments `existing_action.attempts += 1`, reuses the original AI decision stored in the existing action, and calls `execute_recovery_action` to retry.",
+      "status": "ok",
+      "http_latency_seconds": 6.779,
+      "error": "",
+      "raw_response": {
+        "answer": "The recovery runner handles an existing recovery action in `backend/app/routes/run_recovery.py` as follows:1. It queries for the most recent `RecoveryAction` linked to the failed transaction (`RecoveryAction.failed_transaction_id == failed_transaction_id`, ordered by `created_at.desc()`).2. If an existing action is found:   - Attempt limit enforcement: It checks `existing_action.attempts >= existing_action.attempt_limit`. If true, it returns a `stopped` response with reason `attempt_limit_reached` and does not execute further recovery.   - Retry: If below the limit, it increments `existing_action.attempts += 1`, reuses the original AI decision stored in the existing action, and calls `execute_recovery_action` to retry."
+      },
+      "reference_answer": "`backend/app/routes/run_recovery.py` searches for the latest `RecoveryAction` for the failed transaction, ordered by `created_at` descending. If one exists and `attempts >= attempt_limit`, it returns status `stopped` with reason `attempt_limit_reached` and does not execute another action. Otherwise it increments `attempts`, reconstructs the decision from the saved action fields, reuses the original AI decision, calls `execute_recovery_action`, updates `executed_at`, and commits. A newly created action is stored with `attempts=1` and `attempt_limit=3`.",
+      "expected_facts": [
+        "latest existing action lookup",
+        "order by created_at descending",
+        "attempts compared with attempt_limit",
+        "stopped response at limit",
+        "attempt increment",
+        "reuses saved decision instead of calling Gemini again",
+        "new action defaults attempts 1 limit 3"
+      ],
+      "relevant_files": [
+        "backend/app/routes/run_recovery.py",
+        "backend/app/models.py"
+      ]
+    },
+    {
+      "id": "R10",
+      "question": "How does the Razorpay webhook verify incoming requests and prevent duplicate webhook/recovery processing?",
+      "answer": "Razorpay webhook verification:In `backend/app/main.py`, the `/webhook/razorpay` endpoint verifies incoming requests by:1. Reading the raw request body (`await request.body()`).2. Extracting the `X-Razorpay-Signature` header.3. Computing an HMAC-SHA256 digest of the body using `RAZORPAY_WEBHOOK_SECRET`.4. Comparing the computed signature with the received one using `hmac.compare_digest`; if they don't match, it raises a 400 error (\"Invalid Razorpay signature\").Duplicate webhook/recovery processing prevention:Not found in the codebase. The provided `backend/app/main.py` does not contain any logic for idempotency keys, duplicate event tracking, or recovery deduplication.",
+      "status": "ok",
+      "http_latency_seconds": 7.3,
+      "error": "",
+      "raw_response": {
+        "answer": "Razorpay webhook verification:In `backend/app/main.py`, the `/webhook/razorpay` endpoint verifies incoming requests by:1. Reading the raw request body (`await request.body()`).2. Extracting the `X-Razorpay-Signature` header.3. Computing an HMAC-SHA256 digest of the body using `RAZORPAY_WEBHOOK_SECRET`.4. Comparing the computed signature with the received one using `hmac.compare_digest`; if they don't match, it raises a 400 error (\"Invalid Razorpay signature\").Duplicate webhook/recovery processing prevention:Not found in the codebase. The provided `backend/app/main.py` does not contain any logic for idempotency keys, duplicate event tracking, or recovery deduplication."
+      },
+      "reference_answer": "`backend/app/main.py` exposes `POST /webhook/razorpay`. It reads the raw request body, requires `X-Razorpay-Signature`, computes an HMAC-SHA256 digest using `RAZORPAY_WEBHOOK_SECRET`, and compares it with `hmac.compare_digest`; missing or invalid signatures are rejected with HTTP 400. It checks `PaymentWebhook` for an existing `(payment_id, event_type)` before inserting a webhook record. For a recovery payment it finds the related `RecoveryAction` using the payment-link ID, finds the failed transaction, then checks `RecoveredTransaction` for the same Razorpay payment ID before inserting a recovered record and updating the failed transaction and recovery action. The handler commits on success, rolls back on exceptions, and closes the DB session.",
+      "expected_facts": [
+        "raw request body",
+        "X-Razorpay-Signature",
+        "HMAC SHA256",
+        "compare_digest",
+        "missing/invalid signature 400",
+        "duplicate PaymentWebhook check by payment_id/event_type",
+        "recovery action lookup by payment link ID",
+        "RecoveredTransaction duplicate check",
+        "status updates",
+        "commit rollback close"
+      ],
+      "relevant_files": [
+        "backend/app/main.py",
+        "backend/app/models.py"
+      ]
+    },
+    {
+      "id": "R11",
+      "question": "How is the dashboard summary generated, what metrics does the API return, and how does the React dashboard display them?",
+      "answer": "The dashboard summary is generated by fetching data from the backend API endpoint `http://localhost:8000/fetch-info` when the `App` component mounts (`frontend/dashboard/src/App.js`, lines 10-24). The response is stored in React state via `useState` and rendered conditionally.The API returns an object containing these metrics (referenced in `frontend/dashboard/src/App.js`):- `failed_transactions`- `failed_amount`- `total_actions`- `recovered_transactions`- `recovered_amount`The React dashboard displays them as KPI cards in a `stats-grid` section (`frontend/dashboard/src/App.js`, lines 65-105). Each metric is rendered inside an `<h2>` tag, with `--` shown as a fallback when `info` is null. Currency values (`failed_amount`, `recovered_amount`) are formatted with the Indian Rupee symbol (`₹`) and `toLocaleString()`.",
+      "status": "ok",
+      "http_latency_seconds": 7.43,
+      "error": "",
+      "raw_response": {
+        "answer": "The dashboard summary is generated by fetching data from the backend API endpoint `http://localhost:8000/fetch-info` when the `App` component mounts (`frontend/dashboard/src/App.js`, lines 10-24). The response is stored in React state via `useState` and rendered conditionally.The API returns an object containing these metrics (referenced in `frontend/dashboard/src/App.js`):- `failed_transactions`- `failed_amount`- `total_actions`- `recovered_transactions`- `recovered_amount`The React dashboard displays them as KPI cards in a `stats-grid` section (`frontend/dashboard/src/App.js`, lines 65-105). Each metric is rendered inside an `<h2>` tag, with `--` shown as a fallback when `info` is null. Currency values (`failed_amount`, `recovered_amount`) are formatted with the Indian Rupee symbol (`₹`) and `toLocaleString()`."
+      },
+      "reference_answer": "`backend/app/main.py` exposes `GET /fetch-info`, which calls `fetch_info(db=SessionLocal())`. `backend/app/routes/fetch_info.py` counts failed transactions, sums failed amounts, counts recovered transactions, counts recovery actions, sums recovered amounts, and calculates `recovery_rate = recovered_count / action_count * 100` (or zero when there are no actions). It returns `failed_transactions`, `failed_amount`, `recovered_transactions`, `recovered_amount`, `recovery_rate`, and `total_actions`. `frontend/dashboard/src/App.js` calls `/fetch-info` on mount and displays these values in dashboard KPI cards and a recovery-rate progress bar.",
+      "expected_facts": [
+        "GET /fetch-info endpoint",
+        "fetch_info function",
+        "failed transaction count and amount",
+        "recovered count and amount",
+        "action count/total_actions",
+        "recovery_rate formula uses recovered_count/action_count",
+        "frontend fetch on mount",
+        "KPI cards and progress bar"
+      ],
+      "relevant_files": [
+        "backend/app/main.py",
+        "backend/app/routes/fetch_info.py",
+        "frontend/dashboard/src/App.js"
+      ]
+    },
+    {
+      "id": "R12",
+      "question": "What synthetic data does the seed script create, how are failed transactions derived, and how does it avoid inserting duplicates when rerun?",
+      "answer": "The seed script creates 10 customers, their payments, and failed transactions in `backend/app/seed_data.py`.Synthetic data created:- Customers: 10 entries defined in `CUSTOMERS`, each with name, email, phone, `payment_count`, and `failed_count`.- Payments: For each customer, `payment_count` payments are generated using `generate_amount(customer_number, payment_number)` (amount in paise) and assigned a payment method from `PAYMENT_METHODS` (`upi`, `card`, `netbanking`, `wallet`).- Failed transactions: For each customer, `failed_count` failed transactions are generated with error details from `ERRORS` (code, description, source, step, reason, probability).How failed transactions are derived:Failed transactions are derived per customer using the `failed_count` field in `CUSTOMERS`, paired with error entries from `ERRORS` (likely cycling through them), though the full derivation logic is truncated in the provided context.Duplicate avoidance:When rerun, the script checks for existing customers by email before inserting (visible in `create_customers` where it queries by email to avoid duplicates). The same pattern is implied for payments and failed transactions, but the complete duplicate-check logic for those tables is not visible in the provided context.",
+      "status": "ok",
+      "http_latency_seconds": 8.756,
+      "error": "",
+      "raw_response": {
+        "answer": "The seed script creates 10 customers, their payments, and failed transactions in `backend/app/seed_data.py`.Synthetic data created:- Customers: 10 entries defined in `CUSTOMERS`, each with name, email, phone, `payment_count`, and `failed_count`.- Payments: For each customer, `payment_count` payments are generated using `generate_amount(customer_number, payment_number)` (amount in paise) and assigned a payment method from `PAYMENT_METHODS` (`upi`, `card`, `netbanking`, `wallet`).- Failed transactions: For each customer, `failed_count` failed transactions are generated with error details from `ERRORS` (code, description, source, step, reason, probability).How failed transactions are derived:Failed transactions are derived per customer using the `failed_count` field in `CUSTOMERS`, paired with error entries from `ERRORS` (likely cycling through them), though the full derivation logic is truncated in the provided context.Duplicate avoidance:When rerun, the script checks for existing customers by email before inserting (visible in `create_customers` where it queries by email to avoid duplicates). The same pattern is implied for payments and failed transactions, but the complete duplicate-check logic for those tables is not visible in the provided context."
+      },
+      "reference_answer": "`backend/app/seed_data.py` defines 10 synthetic customers and generates payment records using configured payment counts, payment methods (`upi`, `card`, `netbanking`, `wallet`), and five failure categories. The script creates customer records only when their email is not already present. It creates payments for each customer, marking the first configured number as failed and the remainder as captured. It then queries payments with status `failed` and creates a `FailedTransaction` for each one only if no failed transaction already exists for that payment. It assigns a recovery probability based on the matching error reason, flushes intermediate records, commits in `main()`, prints a summary, rolls back on exceptions, and closes the session.",
+      "expected_facts": [
+        "10 configured synthetic customers",
+        "payment counts configured per customer",
+        "four payment methods",
+        "five error categories",
+        "first N payments marked failed",
+        "failed transactions derived from failed Payment rows",
+        "duplicate customer check by email",
+        "duplicate failed transaction check by payment_id",
+        "probability mapped from error reason",
+        "commit rollback close"
+      ],
+      "relevant_files": [
+        "backend/app/seed_data.py",
+        "backend/app/models.py"
+      ]
+    }
+  ]
+}

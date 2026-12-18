@@ -4,7 +4,9 @@ import { Activity, ArrowLeft, ArrowUpRight, Boxes, Braces, Check, ChevronRight, 
 import { FaGithub } from "react-icons/fa";
 import "../assets/analysis.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/";
+const API_URL = import.meta.env.DEV
+  ? "http://127.0.0.1:8000"
+  : "https://ai-powered-github-analyzer.onrender.com";
 const languageColors = { Python: "#3572a5", JavaScript: "#e9c421", TypeScript: "#3178c6", Java: "#b07219", Go: "#00add8", Ruby: "#701516", "C++": "#f34b7d", C: "#64748b", HTML: "#e34c26", CSS: "#7c3aed", Markdown: "#2563eb", Other: "#94a3b8" };
 
 export default function Analysis() {
@@ -54,7 +56,7 @@ export default function Analysis() {
       {typeof dep === "string" ? dep : dep.name ?? JSON.stringify(dep)}
     </span>
   ))
-}</div>{data?.files?.length ? <div className="structure-preview"><strong>Repository files</strong>{data.files.slice(0,6).map((file,index)=><div className="structure-file" key={`${file}-${index}`}><FileCode2 size={14}/><code>{file}</code></div>)}{data.files.length > 6 && <small>and {data.files.length - 6} more files</small>}</div> : <Empty text="No structure data is available."/>}</article>
+}   </div>{data?.files?.length ? <div className="structure-preview"><strong>Repository files</strong>{data.files.slice(0,6).map((file,index)=><div className="structure-file" key={`${file}-${index}`}><FileCode2 size={14}/><code>{file}</code></div>)}{data.files.length > 6 && <small>and {data.files.length - 6} more files</small>}</div> : <Empty text="No structure data is available."/>}</article>
         <article className="panel summary-panel"><div className="summary-heading"><PanelTitle icon={<WandSparkles size={17}/>} title="AI-generated summary" detail="A quick read on this codebase"/><button className="button button-outline button-small" onClick={getSummary} disabled={summaryLoading || !repoName}>{summaryLoading ? <LoaderCircle className="spin" size={14}/> : <Sparkles size={14}/>} {summaryLoading ? "Generating…" : summary ? "Regenerate" : "Generate summary"}</button></div>{summaryError && <p className="summary-error" role="alert">{summaryError}</p>}{summary ? <div className="summary-content">{summary}</div> : <div className="summary-empty"><span><Sparkles size={20}/></span><div><strong>Get to know this project</strong><p>Generate a concise AI summary based on the repository’s important files.</p></div></div>}</article>
       </section>
       {data?.files?.length > 0 && <section className="panel repository-structure"><PanelTitle icon={<FolderTree size={17}/>} title="Repository structure" detail={`${data.files.length} files indexed`}/><div className="structure-grid">{data.files.slice(0,24).map((file,index)=><div className="structure-file" key={`${file}-${index}`}><FileCode2 size={14}/><code>{file}</code></div>)}</div>{data.files.length > 24 && <p className="structure-overflow">Showing 24 of {data.files.length} files</p>}</section>}

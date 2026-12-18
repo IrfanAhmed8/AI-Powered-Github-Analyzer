@@ -1,0 +1,152 @@
+{
+  "experiment": "file-based-chunking",
+  "questions": [
+    {
+      "id": "Q01",
+      "question": "What does the actual work done by the repository",
+      "reference_answer": "",
+      "expected_facts": [
+        "Razorpay test link",
+        "analyse payment logs",
+        "execute actions",
+        "audit results based on the action performed"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q02",
+      "question": "Where does repository analysis start, and what functions are called afterward? Trace the actual call flow.",
+      "reference_answer": "",
+      "expected_facts": [
+        "analysis entry point",
+        "route or handler",
+        "repository ingestion function",
+        "indexing/storage function"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q03",
+      "question": "How are repository files collected and filtered before indexing?",
+      "reference_answer": "",
+      "expected_facts": [
+        "file traversal",
+        "ignored directories",
+        "supported extensions",
+        "binary/unsupported file handling"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q04",
+      "question": "How are files converted into chunks? Explain the chunk boundaries, chunk size or file-level rule, overlap if any, and metadata attached.",
+      "reference_answer": "",
+      "expected_facts": [
+        "chunking function",
+        "chunk boundary rule",
+        "overlap rule",
+        "chunk metadata"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q05",
+      "question": "How are embeddings generated and stored? Identify the embedding model, dimensions, and storage/upsert path.",
+      "reference_answer": "",
+      "expected_facts": [
+        "embedding provider/model",
+        "embedding dimensions",
+        "embedding function",
+        "database table/vector storage",
+        "upsert path"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q06",
+      "question": "How does a user question become a database retrieval query? Explain query embedding, similarity search, filters, and top-K selection.",
+      "reference_answer": "",
+      "expected_facts": [
+        "query embedding",
+        "query input type",
+        "similarity operator/search",
+        "filters",
+        "top K"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q07",
+      "question": "How does the chat endpoint construct context and generate its answer? Trace retrieval, prompt construction, and LLM invocation.",
+      "reference_answer": "",
+      "expected_facts": [
+        "chat route",
+        "retrieval function",
+        "context assembly",
+        "system/user prompt",
+        "LLM call"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q08",
+      "question": "What happens when a user analyzes the same repository again? Explain deletion, upsert, replacement, or duplicate prevention behavior.",
+      "reference_answer": "",
+      "expected_facts": [
+        "existing repository handling",
+        "delete/upsert behavior",
+        "duplicate prevention"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q09",
+      "question": "Which files implement GitHub authentication, and how does the OAuth callback flow work?",
+      "reference_answer": "",
+      "expected_facts": [
+        "login route",
+        "GitHub authorization URL",
+        "callback route",
+        "token exchange",
+        "frontend redirect/session behavior"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q10",
+      "question": "What happens when the repository contains an unsupported or binary file?",
+      "reference_answer": "",
+      "expected_facts": [
+        "binary detection",
+        "decoding strategy",
+        "skip/error behavior"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q11",
+      "question": "Which components depend on the database, and how are database errors handled?",
+      "reference_answer": "",
+      "expected_facts": [
+        "database access functions",
+        "dependent routes/services",
+        "error handling"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q12",
+      "question": "Trace one user question from the frontend to the final AI response, naming the actual files, endpoints, and functions involved.",
+      "reference_answer": "",
+      "expected_facts": [
+        "frontend submit handler",
+        "API endpoint",
+        "query embedding/retrieval",
+        "context assembly",
+        "LLM call",
+        "response returned to UI"
+      ],
+      "relevant_files": []
+    }
+  ]
+}
