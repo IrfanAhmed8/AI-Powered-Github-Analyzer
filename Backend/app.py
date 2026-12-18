@@ -71,32 +71,53 @@ load_dotenv()
 CLIENT_ID = os.getenv("CLIENT_ID")
 REPO_PATH=""
 FRONTEND_URL="http://localhost:5173/getRepo"
+
+
 @app.post("/analyze")
 async def analyze_github_repo(data: RepoRequest):
+
+    repo_path = None
+
     try:
         repo_url = str(data.repo_url)
 
         if not repo_url.startswith("https://github.com/"):
-            raise HTTPException(status_code=400, detail="Invalid GitHub URL")
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid GitHub URL"
+            )
 
-        repo_name, REPO_PATH = clone_repo(repo_url)
+        repo_name, repo_path = clone_repo(repo_url)
 
-        analysis = directory_traverse(REPO_PATH)
-        chunks=create_file_documents(REPO_PATH)
-        embedded_chunks=embed_chunks(chunks)
+        analysis = directory_traverse(repo_path)
+
+        chunks = create_file_documents(repo_path)
+
+        embedded_chunks = embed_chunks(chunks)
+
         upsert_file_documents(repo_name, embedded_chunks)
-        # searched_chunks=search_chunks("Where is socket connection handled?", embedded_chunks, top_k=5)
-        # clean_response_for_searched_chunks=clean_chunks(searched_chunks)
+
         return {
             "message": "Repo analyzed successfully",
             "repo_name": repo_name,
             "analysis": analysis,
-            "chunks": chunks
+            "chunks_count": len(chunks)
         }
 
+    except HTTPException:
+        raise
+
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-    
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+    finally:
+        if repo_path and os.path.exists(repo_path):
+            shutil.rmtree(repo_path, ignore_errors=True)
+            print("Temporary repository deleted:", repo_path)
+
 @app.get("/ai-insights")
 async def ai_insights(repo_name: str):
     try:
