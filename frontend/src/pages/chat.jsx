@@ -4,7 +4,9 @@ import { ArrowLeft, ArrowUp, CircleHelp, FileCode2, LoaderCircle, MessageSquareP
 import { FaGithub } from "react-icons/fa";
 import "../styles/Chat.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/";
+const API_URL = import.meta.env.DEV
+  ? "http://127.0.0.1:8000"
+  : "https://ai-powered-github-analyzer.onrender.com";
 const suggestions = ["Explain the project architecture", "How does authentication work?", "Where is the database connection handled?", "Explain the main application flow"];
 
 export default function Chat() {

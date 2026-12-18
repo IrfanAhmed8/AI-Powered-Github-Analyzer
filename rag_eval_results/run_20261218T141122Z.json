@@ -1,0 +1,240 @@
+{
+  "repo_name": "AI-Revenue-Recovery-Agent",
+  "api_url": "http://localhost:8000",
+  "created_at_utc": "20261218T141122Z",
+  "experiment": "file-based-chunking",
+  "results": [
+    {
+      "id": "Q01",
+      "question": "What is the overall architecture of this repository? Identify the frontend, backend, database, external services, and how they communicate.",
+      "answer": "The provided repository context only contains a single CSS file: `frontend/dashboard/src/App.css`.This file defines styles for a dashboard frontend, including layout for a navbar, dashboard header, stats grid, overview card, and agent activity card. It does not define backend, database, external services, or communication architecture.No other files or repository structure were provided to determine the overall architecture.Not found in the codebase.",
+      "status": "ok",
+      "http_latency_seconds": 6.577,
+      "error": "",
+      "raw_response": {
+        "answer": "The provided repository context only contains a single CSS file: `frontend/dashboard/src/App.css`.This file defines styles for a dashboard frontend, including layout for a navbar, dashboard header, stats grid, overview card, and agent activity card. It does not define backend, database, external services, or communication architecture.No other files or repository structure were provided to determine the overall architecture.Not found in the codebase."
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "frontend framework",
+        "backend framework",
+        "database",
+        "external services",
+        "request/data flow"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q02",
+      "question": "Where does repository analysis start, and what functions are called afterward? Trace the actual call flow.",
+      "answer": "Not found in the codebaseThe provided context only contains `frontend/dashboard/src/App.css`, which is a CSS stylesheet. There is no repository analysis entry point or function call flow present in this file.",
+      "status": "ok",
+      "http_latency_seconds": 5.566,
+      "error": "",
+      "raw_response": {
+        "answer": "Not found in the codebaseThe provided context only contains `frontend/dashboard/src/App.css`, which is a CSS stylesheet. There is no repository analysis entry point or function call flow present in this file."
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "analysis entry point",
+        "route or handler",
+        "repository ingestion function",
+        "indexing/storage function"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q03",
+      "question": "How are repository files collected and filtered before indexing?",
+      "answer": "Not found in the codebase",
+      "status": "ok",
+      "http_latency_seconds": 4.322,
+      "error": "",
+      "raw_response": {
+        "answer": "Not found in the codebase"
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "file traversal",
+        "ignored directories",
+        "supported extensions",
+        "binary/unsupported file handling"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q04",
+      "question": "How are files converted into chunks? Explain the chunk boundaries, chunk size or file-level rule, overlap if any, and metadata attached.",
+      "answer": "Not found in the codebase",
+      "status": "ok",
+      "http_latency_seconds": 4.549,
+      "error": "",
+      "raw_response": {
+        "answer": "Not found in the codebase"
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "chunking function",
+        "chunk boundary rule",
+        "overlap rule",
+        "chunk metadata"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q05",
+      "question": "How are embeddings generated and stored? Identify the embedding model, dimensions, and storage/upsert path.",
+      "answer": "Not found in the codebase",
+      "status": "ok",
+      "http_latency_seconds": 4.328,
+      "error": "",
+      "raw_response": {
+        "answer": "Not found in the codebase"
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "embedding provider/model",
+        "embedding dimensions",
+        "embedding function",
+        "database table/vector storage",
+        "upsert path"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q06",
+      "question": "How does a user question become a database retrieval query? Explain query embedding, similarity search, filters, and top-K selection.",
+      "answer": "Not found in the codebaseThe repository does not contain code for user question embedding, similarity search, filters, or top-K selection. The only retrieval-related code is in `backend/app/routes/fetch_recovered_transactions.py`, which performs a simple `db.query(RecoveredTransaction).all()` without any embedding, similarity, filtering, or top-K logic.",
+      "status": "ok",
+      "http_latency_seconds": 5.036,
+      "error": "",
+      "raw_response": {
+        "answer": "Not found in the codebaseThe repository does not contain code for user question embedding, similarity search, filters, or top-K selection. The only retrieval-related code is in `backend/app/routes/fetch_recovered_transactions.py`, which performs a simple `db.query(RecoveredTransaction).all()` without any embedding, similarity, filtering, or top-K logic."
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "query embedding",
+        "query input type",
+        "similarity operator/search",
+        "filters",
+        "top K"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q07",
+      "question": "How does the chat endpoint construct context and generate its answer? Trace retrieval, prompt construction, and LLM invocation.",
+      "answer": "Not found in the codebaseThe provided repository context does not include any chat endpoint, retrieval logic, prompt construction, or LLM invocation code. The available files only cover AI context building (`build_context.py`), customer context retrieval (`get_customer_context.py`), customer risk calculation (`calculate_customer_risk.py`), and frontend CSS (`App.css`).",
+      "status": "ok",
+      "http_latency_seconds": 5.23,
+      "error": "",
+      "raw_response": {
+        "answer": "Not found in the codebaseThe provided repository context does not include any chat endpoint, retrieval logic, prompt construction, or LLM invocation code. The available files only cover AI context building (`build_context.py`), customer context retrieval (`get_customer_context.py`), customer risk calculation (`calculate_customer_risk.py`), and frontend CSS (`App.css`)."
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "chat route",
+        "retrieval function",
+        "context assembly",
+        "system/user prompt",
+        "LLM call"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q08",
+      "question": "What happens when a user analyzes the same repository again? Explain deletion, upsert, replacement, or duplicate prevention behavior.",
+      "answer": "Not found in the codebase",
+      "status": "ok",
+      "http_latency_seconds": 4.908,
+      "error": "",
+      "raw_response": {
+        "answer": "Not found in the codebase"
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "existing repository handling",
+        "delete/upsert behavior",
+        "duplicate prevention"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q09",
+      "question": "Which files implement GitHub authentication, and how does the OAuth callback flow work?",
+      "answer": "Not found in the codebase",
+      "status": "ok",
+      "http_latency_seconds": 4.337,
+      "error": "",
+      "raw_response": {
+        "answer": "Not found in the codebase"
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "login route",
+        "GitHub authorization URL",
+        "callback route",
+        "token exchange",
+        "frontend redirect/session behavior"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q10",
+      "question": "What happens when the repository contains an unsupported or binary file?",
+      "answer": "Not found in the codebase",
+      "status": "ok",
+      "http_latency_seconds": 4.325,
+      "error": "",
+      "raw_response": {
+        "answer": "Not found in the codebase"
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "binary detection",
+        "decoding strategy",
+        "skip/error behavior"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q11",
+      "question": "Which components depend on the database, and how are database errors handled?",
+      "answer": "The following components depend on the database:- backend/app/database.py: Defines the SQLAlchemy engine, `SessionLocal` sessionmaker, and declarative `Base`.- backend/app/models.py: Defines ORM models (`PaymentWebhook`, `FailedTransaction`, `RecoveryAction`) that inherit from `Base` and map to database tables.Database errors are not explicitly handled in these files. There is no error handling or retry logic visible in `backend/app/database.py` or `backend/app/models.py`.",
+      "status": "ok",
+      "http_latency_seconds": 6.428,
+      "error": "",
+      "raw_response": {
+        "answer": "The following components depend on the database:- backend/app/database.py: Defines the SQLAlchemy engine, `SessionLocal` sessionmaker, and declarative `Base`.- backend/app/models.py: Defines ORM models (`PaymentWebhook`, `FailedTransaction`, `RecoveryAction`) that inherit from `Base` and map to database tables.Database errors are not explicitly handled in these files. There is no error handling or retry logic visible in `backend/app/database.py` or `backend/app/models.py`."
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "database access functions",
+        "dependent routes/services",
+        "error handling"
+      ],
+      "relevant_files": []
+    },
+    {
+      "id": "Q12",
+      "question": "Trace one user question from the frontend to the final AI response, naming the actual files, endpoints, and functions involved.",
+      "answer": "Not found in the codebaseThe provided context only shows frontend files (`frontend/dashboard/src/App.js`) and does not include any AI response generation, backend endpoints beyond `http://localhost:8000/fetch-info`, or a complete user-to-AI-response trace.",
+      "status": "ok",
+      "http_latency_seconds": 4.828,
+      "error": "",
+      "raw_response": {
+        "answer": "Not found in the codebaseThe provided context only shows frontend files (`frontend/dashboard/src/App.js`) and does not include any AI response generation, backend endpoints beyond `http://localhost:8000/fetch-info`, or a complete user-to-AI-response trace."
+      },
+      "reference_answer": "",
+      "expected_facts": [
+        "frontend submit handler",
+        "API endpoint",
+        "query embedding/retrieval",
+        "context assembly",
+        "LLM call",
+        "response returned to UI"
+      ],
+      "relevant_files": []
+    }
+  ]
+}
