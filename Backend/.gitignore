@@ -1,6 +1,7 @@
 # ignore repos folder
 repos/
-
+__pycache__/
+*.py[cod]
 # ignore virtual environment
 venv/
 
