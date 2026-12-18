@@ -1,13 +1,5 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
-html,
-body,
-#root {
-  width: 100%;
-  min-height: 100vh;
-  background: #0d1117;
-}
+:root{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#111827;background:#fff;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-optical-sizing:auto;font-weight:400;--text:#111827;--muted:#64748b;--subtle:#94a3b8;--blue:#2563eb;--border:#e5e7eb;--surface:#fff;--soft:#f8fafc;--font-display:'Manrope','DM Sans',sans-serif}
+*{box-sizing:border-box}html,body,#root{width:100%;min-height:100vh;margin:0}body{background:#fff}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.58}a{color:inherit;text-decoration:none}::selection{background:#dbeafe;color:#1e40af}:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}.spin{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.brand{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-display);font-size:17px;font-weight:800;letter-spacing:-.55px;color:#111827}.brand-mark{height:30px;width:30px;display:grid;place-items:center;border-radius:9px;color:#fff;background:linear-gradient(145deg,#2563eb,#7048e8)}.button{min-height:40px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:9px;font-size:13px;font-weight:600;transition:background .18s,border-color .18s,color .18s,box-shadow .18s}.button-primary{background:#2563eb;color:#fff;box-shadow:0 2px 5px #1d4ed822}.button-primary:hover{background:#1d4ed8;box-shadow:0 4px 10px #1d4ed82b}.button-outline{color:#334155;border-color:#e2e8f0;background:#fff}.button-outline:hover{background:#f8fafc;border-color:#cbd5e1}.button-small{min-height:35px;padding:0 11px;font-size:12px}
