@@ -200,7 +200,7 @@ def github_callback(code: str):
     token_data = response.json()
     access_token = token_data.get("access_token")  # 👈 ADD THIS
 
-    return   RedirectResponse(f"{FRONTEND_URL}?token={access_token}")
+    return   RedirectResponse(f"{FRONTEND_CALLBACK_URL}?token={access_token}")
 
 @app.get("/repos")
 def get_all_repos(token: str):
