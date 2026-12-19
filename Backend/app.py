@@ -39,15 +39,15 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "").rstrip("/")
+FRONTEND_ORIGIN = "https://ai-powered-github-analyzer-w58b.vercel.app"
 
 ALLOWED_ORIGINS = [
+    FRONTEND_ORIGIN,
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 ]
 
-if FRONTEND_URL:
-    ALLOWED_ORIGINS.append(FRONTEND_URL)
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -70,7 +70,10 @@ class ChatRequest(BaseModel):
 load_dotenv()
 CLIENT_ID = os.getenv("CLIENT_ID")
 REPO_PATH=""
-FRONTEND_URL="http://localhost:5173/getRepo"
+FRONTEND_CALLBACK_URL = os.getenv(
+    "FRONTEND_CALLBACK_URL",
+    "http://localhost:5173/getRepo"
+)
 
 
 @app.post("/analyze")
