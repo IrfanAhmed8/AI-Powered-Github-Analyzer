@@ -25,6 +25,7 @@ from service.qdrant_service import create_collection
 from service.qdrant_service import upsert_file_documents
 from service.qdrant_service import search_file_documents_qdrant
 from contextlib import asynccontextmanager
+import shutil
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
