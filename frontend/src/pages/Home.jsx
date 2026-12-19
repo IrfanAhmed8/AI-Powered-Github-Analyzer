@@ -4,9 +4,7 @@ import { Activity, ArrowRight, BarChart3, CheckCircle2, Code2, GitBranch, Layers
 import { FaGithub } from "react-icons/fa";
 import "../styles/Home.css";
 
-const API_URL = import.meta.env.DEV
-  ? "http://127.0.0.1:8000"
-  : "https://ai-powered-github-analyzer.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL;
 
 export default function Home() {
   const [repoUrl, setRepoUrl] = useState("");

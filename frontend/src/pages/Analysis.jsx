@@ -4,9 +4,7 @@ import { Activity, ArrowLeft, ArrowUpRight, Boxes, Braces, Check, ChevronRight, 
 import { FaGithub } from "react-icons/fa";
 import "../assets/analysis.css";
 
-const API_URL = import.meta.env.DEV
-  ? "http://127.0.0.1:8000"
-  : "https://ai-powered-github-analyzer.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL;
 const languageColors = { Python: "#3572a5", JavaScript: "#e9c421", TypeScript: "#3178c6", Java: "#b07219", Go: "#00add8", Ruby: "#701516", "C++": "#f34b7d", C: "#64748b", HTML: "#e34c26", CSS: "#7c3aed", Markdown: "#2563eb", Other: "#94a3b8" };
 
 export default function Analysis() {
